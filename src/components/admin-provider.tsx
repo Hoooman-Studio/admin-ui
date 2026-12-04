@@ -1,5 +1,6 @@
 import * as React from "react";
 import { ConfirmDialog, RefusalDialog } from "./alert-dialog";
+import { ProviderContext, type SessionCheck } from "./feedback";
 import { type Messages, MessagesContext, useMessages } from "./messages";
 import { useResolvedTheme } from "./theme";
 import { Toaster } from "./toast";
@@ -13,8 +14,9 @@ interface AdminProviderProps {
   /**
    * Whether a thrown error means the person's session expired, like
    * `(error) => error instanceof ConvexError && error.data === "Unauthenticated"`.
-   * Forms, uploads, `confirm()` actions and ErrorBoundary then ask them to
-   * sign in again instead of showing a generic error. Applies to every
+   * Forms, uploads, actions (buttons, menu items, `confirm()`) and
+   * ErrorBoundary then ask them to sign in again instead of showing a
+   * generic error. Applies to every
    * provider it's nested with.
    */
   isSessionError?: (error: unknown) => boolean;
@@ -27,31 +29,11 @@ interface AdminProviderProps {
   messages?: Partial<Messages>;
 }
 
-type SessionCheck = NonNullable<AdminProviderProps["isSessionError"]>;
-
-const ProviderContext = React.createContext<{
-  /** This provider's check or one around it, ready on the first render. */
-  isSessionError: SessionCheck;
-  /** Every provider's check, kept by the outermost one for the dialogs it shows. */
-  checks: SessionCheck[];
-} | null>(null);
-
 /** Throws outside AdminProvider, so a missing provider isn't silent. */
 function useAdminProvider(name: string) {
   if (!React.use(ProviderContext)) {
     throw new Error(`${name} must be inside AdminProvider.`);
   }
-}
-
-/** What to show for an error thrown at the admin: the session message when an AdminProvider's `isSessionError` matches it, else `fallback`. */
-function useFailureText() {
-  const isSessionError = React.use(ProviderContext)?.isSessionError;
-  const { failed, sessionExpired } = useMessages();
-  return React.useCallback(
-    (error: unknown, fallback = failed) =>
-      isSessionError?.(error) ? sessionExpired : fallback,
-    [isSessionError, failed, sessionExpired]
-  );
 }
 
 let checkedStyles = false;
@@ -159,4 +141,4 @@ function AdminProvider({
 }
 
 export type { AdminProviderProps };
-export { AdminProvider, useAdminProvider, useFailureText };
+export { AdminProvider, useAdminProvider };

@@ -148,7 +148,12 @@ function RowActions({
         <PencilIcon />
         Edit
       </MenuItem>
-      <MenuItem onSelect={() => toast.success("Listing duplicated")}>
+      <MenuItem
+        onSelect={async () => {
+          await wait(800);
+          return { ok: true, message: "Listing duplicated" };
+        }}
+      >
         <CopyIcon />
         Duplicate
       </MenuItem>
@@ -462,6 +467,15 @@ function ButtonResultsSection() {
           variant="outline"
         >
           Send newsletter
+        </Button>
+        <Button
+          onClick={async () => {
+            await wait(800);
+            throw new SessionExpiredError("Unauthenticated");
+          }}
+          variant="outline"
+        >
+          Import listings
         </Button>
         <Button
           aria-label="Sync listings"

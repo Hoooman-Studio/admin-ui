@@ -2,8 +2,7 @@ import { Button as ButtonPart, type ButtonState } from "@ui-sdk/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
 import { cn } from "../lib/cn";
-import { isFormResult } from "../lib/form-result";
-import { showResult } from "./feedback";
+import { nameOf, runAction, useFailureText } from "./feedback";
 import { Loader } from "./loader";
 import { useMessages } from "./messages";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
@@ -48,31 +47,6 @@ const buttonVariants = cva(
   }
 );
 
-type ClickHandler = NonNullable<
-  React.ComponentProps<typeof ButtonPart>["onClick"]
->;
-
-/** Shows a FormResult that `onClick` returns or resolves to, named after the button. Anything else passes through as is. */
-function withResult(onClick: ClickHandler): ClickHandler {
-  return (event, details) => {
-    const button = event.currentTarget;
-    const name = button.getAttribute("aria-label") ?? button.textContent.trim();
-    const show = (value: unknown) => {
-      if (isFormResult(value)) {
-        showResult(name, value);
-      }
-    };
-    const returned = onClick(event, details);
-    if (returned instanceof Promise) {
-      // The Button handles a rejection; this only watches for a result.
-      returned.then(show, () => undefined);
-    } else {
-      show(returned);
-    }
-    return returned;
-  };
-}
-
 type ButtonVariants = VariantProps<typeof buttonVariants>;
 type ButtonSize = NonNullable<ButtonVariants["size"]>;
 type IconSize = Extract<ButtonSize, `icon${string}`>;
@@ -94,7 +68,8 @@ type ButtonProps =
  * Return a Promise from `onClick` and it shows as pending until it settles.
  * Return or resolve to a FormResult and `ok: false` opens an alert dialog
  * named after the button with `message`, while `ok: true` shows `message`
- * and `warning` as toasts.
+ * and `warning` as toasts. A thrown error opens that dialog with a generic
+ * or session message, like `confirm()`.
  */
 function Button({
   className,
@@ -109,6 +84,7 @@ function Button({
   ...props
 }: ButtonProps) {
   const { loading } = useMessages();
+  const failureText = useFailureText();
   const small = size === "icon-xs" || size === "icon-sm";
   const content = (state: ButtonState) =>
     typeof children === "function" ? children(state) : children;
@@ -117,7 +93,15 @@ function Button({
       className={cn(buttonVariants({ variant, size, rounded }), className)}
       disabled={disabled || Boolean(disabledReason)}
       focusableWhenDisabled={focusableWhenDisabled || Boolean(disabledReason)}
-      onClick={onClick && withResult(onClick)}
+      onClick={
+        onClick &&
+        ((event, details) =>
+          runAction(
+            () => onClick(event, details),
+            nameOf(event.currentTarget),
+            failureText
+          ))
+      }
       pendingAnnouncement={loading}
       {...props}
     >

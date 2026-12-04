@@ -17,6 +17,7 @@ import { cn } from "../lib/cn";
 import type { WithClass } from "../lib/types";
 import { Button } from "./button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "./dialog";
+import { useItemAction } from "./feedback";
 import { useMessages } from "./messages";
 
 const keysClass =
@@ -111,16 +112,21 @@ function CommandGroupLabel({
   );
 }
 
+/** A command. Its `onSelect` works like a Button's `onClick`: a Promise keeps it pending, and a FormResult or thrown error shows as a toast or an alert dialog named after the command. */
 function CommandItem({
   className,
+  onSelect,
+  ref,
   ...props
 }: WithClass<React.ComponentProps<typeof CommandItemPart>>) {
+  const action = useItemAction(onSelect, ref);
   return (
     <CommandItemPart
       className={cn(
         "au:data-highlighted:bg-alpha/5 au:[&_mark]:text-accent au:flex au:min-h-10 au:cursor-default au:items-center au:gap-3 au:rounded-xl au:px-2.5 au:text-sm au:font-medium au:text-gray-950 au:outline-none au:select-none au:data-disabled:opacity-40 au:data-pending:cursor-progress au:[&_mark]:bg-transparent",
         className
       )}
+      {...action}
       {...props}
     />
   );
