@@ -22,6 +22,7 @@ import {
   FilterChips,
   List,
   ListRow,
+  LoadMore,
   Menu,
   MenuCheckboxItem,
   MenuContent,
@@ -175,10 +176,10 @@ function DataPage() {
           <PayoutsExample />
         </PageSection>
         <PageSection
-          description="ListRow, for lists that aren't tables. These rows wrap their text."
+          description="ListRow, for lists that aren't tables. These rows wrap their text. LoadMore loads the next page as you scroll; the third page fails once."
           title="Recent enquiries"
         >
-          <EnquiriesExample />
+          <EnquiriesExample demo={demo} />
         </PageSection>
         <PageSection
           description="SortableList: drag a grip, or focus it and press Space. Saving takes a second; moving the last FAQ fails."
@@ -515,33 +516,63 @@ function PayoutsExample() {
   );
 }
 
-const enquiries = [
-  {
-    id: "e1",
-    name: "Lena Fischer",
-    message: "Is the loft still free from January?",
-    when: "2h ago",
-  },
-  {
-    id: "e2",
-    name: "Tom de Vries",
-    message:
-      "We're a family of four moving from Utrecht in March. Could we see the canal house on a weekday evening, and is the top floor reachable with a pram?",
-    when: "5h ago",
-  },
-  {
-    id: "e3",
-    name: "Marta Ruiz",
-    message: "Are pets allowed in the garden flat?",
-    when: "Yesterday",
-  },
+const people = ["Lena Fischer", "Tom de Vries", "Marta Ruiz", "Sam Okafor"];
+const questions = [
+  "Is the loft still free from January?",
+  "We're a family of four moving from Utrecht in March. Could we see the canal house on a weekday evening, and is the top floor reachable with a pram?",
+  "Are pets allowed in the garden flat?",
+  "Can we sign for twelve months instead of six?",
 ];
 
-function EnquiriesExample() {
+const enquiries = Array.from({ length: 26 }, (_, index) => ({
+  id: `e${index + 1}`,
+  name: people[index % people.length] ?? "",
+  message: questions[index % questions.length] ?? "",
+  when: index < 2 ? `${(index + 1) * 2}h ago` : `${index} days ago`,
+}));
+
+const enquiryPage = 10;
+
+/** Stands in for a paged query, like Convex's usePaginatedQuery: the third page fails the first time. */
+function useEnquiryPages() {
+  const [shown, setShown] = useState(enquiryPage);
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState<boolean | null>(null);
+  function loadMore() {
+    setLoading(true);
+    setFailed(null);
+    setTimeout(() => {
+      setLoading(false);
+      if (shown >= enquiryPage * 2 && failed === null) {
+        setFailed(true);
+        return;
+      }
+      setShown((count) => count + enquiryPage);
+    }, 800);
+  }
+  return {
+    rows: enquiries.slice(0, shown),
+    loading,
+    error: failed ? "The server took too long to answer." : undefined,
+    loadMore: shown < enquiries.length ? loadMore : undefined,
+  };
+}
+
+function EnquiriesExample({ demo }: { demo: DemoState }) {
+  const pages = useEnquiryPages();
+  const rows = {
+    data: pages.rows,
+    loading: undefined,
+    empty: [],
+    error: [],
+  }[demo];
   return (
     <Card variant="flush">
-      <List>
-        {enquiries.map((enquiry) => (
+      <List
+        error={demo === "error" ? "The server took too long to answer." : null}
+        rows={rows}
+      >
+        {(enquiry) => (
           <ListRow
             actions={
               <>
@@ -579,8 +610,15 @@ function EnquiriesExample() {
             title={enquiry.name}
             wrap
           />
-        ))}
+        )}
       </List>
+      {demo === "data" ? (
+        <LoadMore
+          error={pages.error}
+          loading={pages.loading}
+          onLoadMore={pages.loadMore}
+        />
+      ) : null}
     </Card>
   );
 }

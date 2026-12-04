@@ -7,13 +7,12 @@ import {
 import * as React from "react";
 import { Button } from "../components/button";
 import { Checkbox, CheckboxGroup } from "../components/checkbox";
-import { EmptyState } from "../components/empty-state";
 import {
   aboveRowLink,
   RowLink,
   type RowLinkElement,
+  RowsPlaceholder,
 } from "../components/list-row";
-import { Loader } from "../components/loader";
 import { RowMenuBase } from "../components/menu";
 import { useMessages } from "../components/messages";
 import { cn } from "../lib/cn";
@@ -213,24 +212,10 @@ function DataTable<Row>({
     "au:sticky au:z-20 au:h-12 au:border-b au:border-alpha/10 au:bg-gray-50 au:px-3 au:text-sm au:font-medium au:whitespace-nowrap au:text-gray-500";
 
   let body: React.ReactNode;
-  if (error) {
+  if (error || !rows?.length) {
     body = (
       <StateRow columnCount={columnCount}>
-        <EmptyState description={error} title={messages.listFailed} />
-      </StateRow>
-    );
-  } else if (rows === undefined) {
-    body = (
-      <StateRow columnCount={columnCount}>
-        <div className="au:flex au:justify-center au:py-20">
-          <Loader />
-        </div>
-      </StateRow>
-    );
-  } else if (rows.length === 0) {
-    body = (
-      <StateRow columnCount={columnCount}>
-        {empty ?? <EmptyState title={messages.listEmpty} />}
+        <RowsPlaceholder empty={empty} error={error} rows={rows} />
       </StateRow>
     );
   } else {

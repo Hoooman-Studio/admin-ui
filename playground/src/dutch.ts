@@ -18,6 +18,8 @@ const dutch: AdminProviderProps["messages"] = {
   sessionExpired: "Je sessie is verlopen. Log opnieuw in.",
   pageFailed: "Er ging iets mis",
   listEmpty: "Nog niets hier",
+  loadMore: "Meer laden",
+  moreFailed: "Kon niet meer laden",
   theme: "Thema",
   themeSystem: "Systeem",
   themeLight: "Licht",

@@ -1,5 +1,8 @@
 import * as React from "react";
 import { cn } from "../lib/cn";
+import { EmptyState } from "./empty-state";
+import { Loader } from "./loader";
+import { useMessages } from "./messages";
 
 /** A link like `<a href="/listings/1" />` or your router's `<Link to="…" />`. Its text comes from the row. */
 type RowLinkElement = React.ReactElement<{
@@ -38,9 +41,69 @@ function RowLink({
   } as Partial<RowLinkElement["props"]>);
 }
 
-/** A list of ListRows, with hairlines between them. Put it in a `Card variant="flush"` for a framed list. */
-function List({ className, ...props }: React.ComponentProps<"ul">) {
-  return <ul className={cn("au:flex au:flex-col", className)} {...props} />;
+interface RowsState<Row> {
+  /** Shown when there are no rows. Usually an EmptyState. */
+  empty?: React.ReactNode;
+  /** Shown instead of the rows when they couldn't load, like the error's message. */
+  error?: React.ReactNode;
+  /** The rows to show; `undefined` while they load. */
+  rows: readonly Row[] | undefined;
+}
+
+/** What a list shows when it has no rows to show: why they failed, a loader while they load, or `empty`. */
+function RowsPlaceholder<Row>({ rows, empty, error }: RowsState<Row>) {
+  const messages = useMessages();
+  if (error) {
+    return <EmptyState description={error} title={messages.listFailed} />;
+  }
+  if (rows === undefined) {
+    return (
+      <div className="au:flex au:justify-center au:py-20">
+        <Loader />
+      </div>
+    );
+  }
+  return empty ?? <EmptyState title={messages.listEmpty} />;
+}
+
+type ListProps<Row> = Omit<React.ComponentProps<"ul">, "children"> &
+  (
+    | { children?: React.ReactNode; rows?: never; empty?: never; error?: never }
+    | (RowsState<Row> & {
+        /** Renders a row, usually a ListRow with a `key`. */
+        children: (row: Row) => React.ReactNode;
+      })
+  );
+
+/**
+ * A list of ListRows, with hairlines between them. Put it in a
+ * `Card variant="flush"` for a framed list. Pass `rows` and render each in
+ * `children` to show a loader, `error` or `empty` in their place.
+ */
+function List<Row>({
+  className,
+  rows,
+  empty,
+  error,
+  children,
+  ...props
+}: ListProps<Row>) {
+  let items: React.ReactNode = children as React.ReactNode;
+  if (typeof children === "function") {
+    items =
+      error || !rows?.length ? (
+        <li>
+          <RowsPlaceholder empty={empty} error={error} rows={rows} />
+        </li>
+      ) : (
+        rows.map(children)
+      );
+  }
+  return (
+    <ul className={cn("au:flex au:flex-col", className)} {...props}>
+      {items}
+    </ul>
+  );
 }
 
 type ListRowProps = Omit<React.ComponentProps<"li">, "title"> & {
@@ -120,4 +183,4 @@ function ListRow({
 }
 
 export type { ListRowProps, RowLinkElement };
-export { aboveRowLink, List, ListRow, RowLink };
+export { aboveRowLink, List, ListRow, RowLink, RowsPlaceholder };

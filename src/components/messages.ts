@@ -31,6 +31,8 @@ const englishMessages = {
   pageFailed: "Something went wrong",
   listFailed: "This list couldn't load",
   listEmpty: "Nothing here yet",
+  loadMore: "Load more",
+  moreFailed: "Couldn't load more",
   /** What screen readers hear while something loads or an action is pending. */
   loading: "Loading",
   loadingFile: ({ name }: { name: string }) => `Loading ${name}`,
