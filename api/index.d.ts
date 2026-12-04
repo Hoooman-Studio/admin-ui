@@ -965,7 +965,7 @@ interface RowsState<Row> {
 type ListProps<Row> = Omit<React.ComponentProps<"ul">, "children"> &
   (
     | {
-        children: React.ReactNode;
+        children?: React.ReactNode;
         rows?: never;
         empty?: never;
         error?: never;
@@ -1036,7 +1036,7 @@ declare function LoadMore({
   error,
   loading,
   onLoadMore,
-}: LoadMoreProps): React.JSX.Element;
+}: LoadMoreProps): React.JSX.Element | null;
 declare const sizes: {
   sm: {
     dot: string;

@@ -68,7 +68,7 @@ function RowsPlaceholder<Row>({ rows, empty, error }: RowsState<Row>) {
 
 type ListProps<Row> = Omit<React.ComponentProps<"ul">, "children"> &
   (
-    | { children: React.ReactNode; rows?: never; empty?: never; error?: never }
+    | { children?: React.ReactNode; rows?: never; empty?: never; error?: never }
     | (RowsState<Row> & {
         /** Renders a row, usually a ListRow with a `key`. */
         children: (row: Row) => React.ReactNode;
@@ -88,23 +88,20 @@ function List<Row>({
   children,
   ...props
 }: ListProps<Row>) {
-  if (typeof children !== "function") {
-    return (
-      <ul className={cn("au:flex au:flex-col", className)} {...props}>
-        {children}
-      </ul>
-    );
-  }
-  if (error || !rows?.length) {
-    return (
-      <div className={className}>
-        <RowsPlaceholder empty={empty} error={error} rows={rows} />
-      </div>
-    );
+  let items: React.ReactNode = children as React.ReactNode;
+  if (typeof children === "function") {
+    items =
+      error || !rows?.length ? (
+        <li>
+          <RowsPlaceholder empty={empty} error={error} rows={rows} />
+        </li>
+      ) : (
+        rows.map(children)
+      );
   }
   return (
     <ul className={cn("au:flex au:flex-col", className)} {...props}>
-      {rows.map(children)}
+      {items}
     </ul>
   );
 }

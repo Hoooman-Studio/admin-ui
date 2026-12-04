@@ -4,6 +4,9 @@ import { Button } from "./button";
 import { Loader } from "./loader";
 import { useMessages } from "./messages";
 
+const endClass =
+  "au:flex au:flex-col au:items-center au:justify-center au:py-6 au:text-center";
+
 interface LoadMoreProps {
   className?: string;
   /** Why the next page couldn't load, like the error's message. "Try again" calls `onLoadMore`. */
@@ -21,30 +24,38 @@ interface LoadMoreProps {
  */
 function LoadMore({ className, error, loading, onLoadMore }: LoadMoreProps) {
   const messages = useMessages();
-  const loadMore = React.useEffectEvent(() => onLoadMore?.());
-  const ready = Boolean(onLoadMore) && !loading && !error;
   const end = React.useRef<HTMLDivElement>(null);
-  React.useEffect(() => {
+  const load = React.useRef(onLoadMore);
+  const ready = Boolean(onLoadMore) && !loading && !error;
+  React.useLayoutEffect(() => {
+    load.current = onLoadMore;
+  });
+  // After every render, so a page that leaves the end in view loads the next one, even one that came without a loading render.
+  React.useLayoutEffect(() => {
     if (!(ready && end.current)) {
       return;
     }
-    // A new observer after each page reports right away, so a page that leaves the end in view loads the next one too.
+    // Ignores an entry still queued once a click or the next render took over.
+    let live = true;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry?.isIntersecting) {
-          loadMore();
+        if (live && entry?.isIntersecting) {
+          live = false;
+          load.current?.();
         }
       },
       { rootMargin: "400px" }
     );
     observer.observe(end.current);
-    return () => observer.disconnect();
-  }, [ready]);
+    return () => {
+      live = false;
+      observer.disconnect();
+    };
+  });
 
-  let content: React.ReactNode = null;
   if (error) {
-    content = (
-      <>
+    return (
+      <div className={cn(endClass, className)}>
         <p className="au:text-sm au:font-medium au:text-gray-950">
           {messages.moreFailed}
         </p>
@@ -59,26 +70,23 @@ function LoadMore({ className, error, loading, onLoadMore }: LoadMoreProps) {
             {messages.tryAgain}
           </Button>
         ) : null}
-      </>
-    );
-  } else if (loading) {
-    content = <Loader />;
-  } else if (onLoadMore) {
-    content = (
-      <Button onClick={onLoadMore} size="sm" variant="ghost">
-        {messages.loadMore}
-      </Button>
+      </div>
     );
   }
+  if (!(loading || onLoadMore)) {
+    return null;
+  }
   return (
-    <div
-      className={cn(
-        "au:flex au:flex-col au:items-center au:justify-center au:py-6 au:text-center au:empty:hidden",
-        className
-      )}
-      ref={end}
-    >
-      {content}
+    <div className={cn(endClass, className)} ref={end}>
+      {/* Stays while loading, so keyboard focus stays on it. */}
+      <Button
+        aria-busy={loading}
+        onClick={loading ? undefined : onLoadMore}
+        size="sm"
+        variant="ghost"
+      >
+        {loading ? <Loader size="sm" /> : messages.loadMore}
+      </Button>
     </div>
   );
 }
