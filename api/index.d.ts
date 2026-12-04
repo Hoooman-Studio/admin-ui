@@ -160,6 +160,8 @@ declare const englishMessages: {
   pageFailed: string;
   listFailed: string;
   listEmpty: string;
+  loadMore: string;
+  moreFailed: string;
   /** What screen readers hear while something loads or an action is pending. */
   loading: string;
   loadingFile: ({ name }: { name: string }) => string;
@@ -952,11 +954,40 @@ type RowLinkElement = React.ReactElement<{
   className?: string;
   children?: React.ReactNode;
 }>;
-/** A list of ListRows, with hairlines between them. Put it in a `Card variant="flush"` for a framed list. */
-declare function List({
+interface RowsState<Row> {
+  /** Shown when there are no rows. Usually an EmptyState. */
+  empty?: React.ReactNode;
+  /** Shown instead of the rows when they couldn't load, like the error's message. */
+  error?: React.ReactNode;
+  /** The rows to show; `undefined` while they load. */
+  rows: readonly Row[] | undefined;
+}
+type ListProps<Row> = Omit<React.ComponentProps<"ul">, "children"> &
+  (
+    | {
+        children: React.ReactNode;
+        rows?: never;
+        empty?: never;
+        error?: never;
+      }
+    | (RowsState<Row> & {
+        /** Renders a row, usually a ListRow with a `key`. */
+        children: (row: Row) => React.ReactNode;
+      })
+  );
+/**
+ * A list of ListRows, with hairlines between them. Put it in a
+ * `Card variant="flush"` for a framed list. Pass `rows` and render each in
+ * `children` to show a loader, `error` or `empty` in their place.
+ */
+declare function List<Row>({
   className,
+  rows,
+  empty,
+  error,
+  children,
   ...props
-}: React.ComponentProps<"ul">): React.JSX.Element;
+}: ListProps<Row>): React.JSX.Element;
 type ListRowProps = Omit<React.ComponentProps<"li">, "title"> & {
   title: React.ReactNode;
   subtitle?: React.ReactNode;
@@ -986,6 +1017,26 @@ declare function ListRow({
   className,
   ...props
 }: ListRowProps): React.JSX.Element;
+interface LoadMoreProps {
+  className?: string;
+  /** Why the next page couldn't load, like the error's message. "Try again" calls `onLoadMore`. */
+  error?: React.ReactNode;
+  /** Whether the next page is loading. */
+  loading?: boolean;
+  /** Loads the next page. Leave it out at the end of the list. */
+  onLoadMore?: () => void;
+}
+/**
+ * Goes after a list or DataTable that loads page by page, like Convex's
+ * `usePaginatedQuery`. It loads the next page once it scrolls into view,
+ * with a "Load more" button for keyboards, and shows a loader or `error`.
+ */
+declare function LoadMore({
+  className,
+  error,
+  loading,
+  onLoadMore,
+}: LoadMoreProps): React.JSX.Element;
 declare const sizes: {
   sm: {
     dot: string;
@@ -1926,6 +1977,8 @@ export {
   type ListRowProps,
   Loader,
   type LoaderProps,
+  LoadMore,
+  type LoadMoreProps,
   Menu,
   MenuCheckboxItem,
   MenuContent,

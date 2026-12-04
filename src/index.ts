@@ -110,6 +110,7 @@ export {
   type ListRowProps,
   type RowLinkElement,
 } from "./components/list-row";
+export { LoadMore, type LoadMoreProps } from "./components/load-more";
 export { Loader, type LoaderProps } from "./components/loader";
 export {
   Menu,
