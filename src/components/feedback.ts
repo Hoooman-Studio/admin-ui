@@ -61,13 +61,16 @@ function showResult(title: string, result: FormResult) {
   });
 }
 
+const whitespace = /\s+/u;
+
 /** What a trigger is called: its `aria-label` or `aria-labelledby`, or its text without hidden parts like a shortcut. */
 function nameOf(element: Element | null) {
   const label =
     element?.getAttribute("aria-label") ??
     element
       ?.getAttribute("aria-labelledby")
-      ?.split(" ")
+      ?.split(whitespace)
+      .filter(Boolean)
       .map((id) =>
         document.querySelector(`#${CSS.escape(id)}`)?.textContent.trim()
       )

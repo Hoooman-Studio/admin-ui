@@ -27,7 +27,7 @@ type SwitchProps = Omit<
 function Switch({
   className,
   checked,
-  defaultChecked = false,
+  defaultChecked,
   onCheckedChange,
   ref,
   ...props
@@ -35,17 +35,20 @@ function Switch({
   const failureText = useFailureText();
   const trigger = useTriggerRef(ref);
   // The value when you don't pass `checked`: it changes only once a change worked.
-  const [own, setOwn] = React.useState(defaultChecked);
+  const [own, setOwn] = React.useState(defaultChecked ?? false);
   const [pending, setPending] = React.useState(false);
+  // Blocks a second flip before `pending` renders.
+  const saving = React.useRef<boolean>(false);
 
   const change = React.useCallback<ChangeHandler>(
     (next, details) => {
-      if (pending) {
+      if (saving.current) {
         details.cancel();
         return;
       }
       let returned: unknown;
-      const kept = (value: unknown) => !isFormResult(value) || value.ok;
+      const kept = (value: unknown) =>
+        !(details.canceled || (isFormResult(value) && !value.ok));
       let tracked: unknown;
       try {
         tracked = runAction(
@@ -68,14 +71,20 @@ function Switch({
         }
         return;
       }
+      saving.current = true;
       setPending(true);
       returned.then(
         (value) => kept(value) && setOwn(next),
         () => undefined
       );
-      tracked.catch(() => undefined).finally(() => setPending(false));
+      tracked
+        .catch(() => undefined)
+        .finally(() => {
+          saving.current = false;
+          setPending(false);
+        });
     },
-    [pending, onCheckedChange, trigger.element, failureText]
+    [onCheckedChange, trigger.element, failureText]
   );
 
   return (
@@ -86,6 +95,7 @@ function Switch({
         "au:group/switch au:bg-alpha/10 au:focus-visible:outline-accent au:inline-flex au:h-5 au:w-9 au:shrink-0 au:items-center au:rounded-full au:p-0.5 au:transition-colors au:duration-150 au:focus-visible:outline-2 au:focus-visible:outline-offset-2 au:aria-busy:cursor-progress au:data-checked:bg-gray-950 au:data-disabled:cursor-not-allowed au:data-disabled:opacity-40 au:data-invalid:ring-2 au:data-invalid:ring-red-500/70",
         className
       )}
+      defaultChecked={defaultChecked}
       onCheckedChange={change}
       ref={trigger.ref}
       {...props}
