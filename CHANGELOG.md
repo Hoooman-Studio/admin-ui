@@ -6,6 +6,8 @@
 
 - `List` takes `rows`, `error` and `empty` like `DataTable`, with `children` rendering each row: `<List rows={rows} error={error}>{(row) => <ListRow key={row.id} … />}</List>`. It shows a loader while `rows` is `undefined`, then `error` or `empty` in place of the rows. Plain children work as before.
 - `LoadMore` goes after a `List` or `DataTable` that loads page by page, like Convex's `usePaginatedQuery`: `<LoadMore loading={status === "LoadingMore"} onLoadMore={status === "CanLoadMore" ? () => loadMore(25) : undefined} />`. It loads the next page once it scrolls into view, has a "Load more" button for keyboards, and shows a loader, or `error` with "Try again". New messages: `loadMore` and `moreFailed`.
+- `Switch` and `SwitchField` save on toggle: return a Promise from `onCheckedChange` and the thumb shows a spinner, further flips wait, and the switch keeps its value until the save works. A returned `FormResult` or thrown error shows like a `Button`'s, named after the switch's label. `controller` is no longer accepted: pass `checked` from your data instead.
+- `useFailureText()` turns an error into what admin-ui would show for it: the session message when `isSessionError` matches, or the generic one (or your fallback). For your own error text, like a failed query's `error={failureText(error)}` on a `DataTable` or `List`.
 - `MenuItem` and `CommandItem` show what their `onSelect` returns, like a `Button`'s `onClick`: a `FormResult` as toasts or an alert dialog named after the item.
 
 ### Fixed

@@ -844,6 +844,11 @@ declare function EmptyState({
   action,
   className,
 }: EmptyStateProps): React.JSX.Element;
+/** What to show for an error thrown at the admin: the session message when an AdminProvider's `isSessionError` matches it, else `fallback`. */
+declare function useFailureText(): (
+  error: unknown,
+  fallback?: string
+) => string;
 declare function Field({
   className,
   ...props
@@ -1438,15 +1443,28 @@ declare function StatGrid({
   className,
   ...props
 }: React.ComponentProps<"div">): React.JSX.Element;
+type ChangeHandler = NonNullable<
+  React.ComponentProps<typeof Switch$1>["onCheckedChange"]
+>;
 type SwitchProps = Omit<
   React.ComponentProps<typeof Switch$1>,
-  "className" | "children"
+  "className" | "children" | "controller" | "onCheckedChange"
 > & {
   className?: string;
+  /**
+   * Runs when the person flips it. Return a Promise, like a save, and it
+   * shows as pending and keeps its value until the save works. A FormResult
+   * or thrown error shows like a Button's.
+   */
+  onCheckedChange?: (...args: Parameters<ChangeHandler>) => unknown;
 };
 /** An on/off switch on its own. Name it with `aria-label`, or use SwitchField for a visible label. */
 declare function Switch({
   className,
+  checked,
+  defaultChecked,
+  onCheckedChange,
+  ref,
   ...props
 }: SwitchProps): React.JSX.Element;
 type SwitchFieldProps = Omit<SwitchProps, "disabled"> & ChoiceFieldProps;
@@ -2068,5 +2086,6 @@ export {
   TooltipTrigger,
   toast,
   useAsyncOptions,
+  useFailureText,
   useTheme,
 };

@@ -86,6 +86,7 @@ export {
   DrawerTrigger,
 } from "./components/drawer";
 export { EmptyState, type EmptyStateProps } from "./components/empty-state";
+export { useFailureText } from "./components/feedback";
 export {
   Field,
   FieldDescription,

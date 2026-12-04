@@ -43,6 +43,7 @@ import {
   Radio,
   RadioGroup,
   Switch,
+  SwitchField,
   Textarea,
   ThemeMenuItems,
   toast,
@@ -51,6 +52,48 @@ import {
 import { SessionExpiredError } from "../session";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Switches that save when flipped, like a member's free access. */
+function SavingSwitches() {
+  const [access, setAccess] = useState({ lena: false, tom: true, sam: false });
+  return (
+    <div className="flex flex-col gap-3">
+      <SwitchField
+        checked={access.lena}
+        description="Saves in a second."
+        label="Free access for Lena"
+        onCheckedChange={async (on) => {
+          await wait(1000);
+          setAccess((current) => ({ ...current, lena: on }));
+          return {
+            ok: true,
+            message: on ? "Lena has free access" : "Lena pays again",
+          };
+        }}
+      />
+      <SwitchField
+        checked={access.tom}
+        description="The server refuses."
+        label="Free access for Tom"
+        onCheckedChange={async () => {
+          await wait(1000);
+          return {
+            ok: false,
+            message: "Tom's subscription is managed by his company.",
+          };
+        }}
+      />
+      <Switch
+        aria-label="Free access for Sam"
+        checked={access.sam}
+        onCheckedChange={async () => {
+          await wait(1000);
+          throw new SessionExpiredError("Unauthenticated");
+        }}
+      />
+    </div>
+  );
+}
 
 /** Buttons of each shape, to press at once and compare pending with idle. */
 function PendingButtons() {
@@ -163,6 +206,7 @@ function BasicsPage() {
         </a>
       </div>
       <PendingButtons />
+      <SavingSwitches />
       <Crashes />
       <div className="flex flex-wrap items-center gap-4">
         <Checkbox aria-label="Select row" />
