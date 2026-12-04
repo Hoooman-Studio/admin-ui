@@ -45,8 +45,10 @@ import {
   SortableList,
   SortableListRow,
   toast,
+  useFailureText,
 } from "../../../src";
 import { paginate, type SortState, sortRows } from "../../../src/utils";
+import { SessionExpiredError } from "../session";
 
 const statuses = {
   live: { label: "Live", tone: "success" },
@@ -193,6 +195,8 @@ function DataPage() {
 }
 
 function ListingsScreen({ demo }: { demo: DemoState }) {
+  // A failed query's error as words: the session message when it's a session error.
+  const failureText = useFailureText();
   const [listings, setListings] = useState(allListings);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<Status | "all">("all");
@@ -394,7 +398,7 @@ function ListingsScreen({ demo }: { demo: DemoState }) {
         }
         error={
           demo === "error"
-            ? "The server didn't answer. Try again in a minute."
+            ? failureText(new SessionExpiredError("Unauthenticated"))
             : undefined
         }
         getRowId={(listing) => listing.id}

@@ -61,9 +61,20 @@ function showResult(title: string, result: FormResult) {
   });
 }
 
-/** What a trigger is called: its `aria-label`, or its text without hidden parts like a shortcut. */
+const whitespace = /\s+/u;
+
+/** What a trigger is called: its `aria-label` or `aria-labelledby`, or its text without hidden parts like a shortcut. */
 function nameOf(element: Element | null) {
-  const label = element?.getAttribute("aria-label");
+  const label =
+    element?.getAttribute("aria-label") ??
+    element
+      ?.getAttribute("aria-labelledby")
+      ?.split(whitespace)
+      .filter(Boolean)
+      .map((id) =>
+        document.querySelector(`#${CSS.escape(id)}`)?.textContent.trim()
+      )
+      .join(" ");
   if (!element || label) {
     return label ?? "";
   }
@@ -108,28 +119,20 @@ function runAction(
   return returned;
 }
 
-/**
- * A menu or command item's `onSelect` run through runAction, named after the
- * item's text. Spread both onto the item.
- */
-function useItemAction<Event>(
-  onSelect: ((event: Event) => unknown) | undefined,
-  ref: React.Ref<HTMLDivElement> | undefined
-): {
-  onSelect: ((event: Event) => unknown) | undefined;
-  ref: React.RefCallback<HTMLDivElement>;
-} {
-  const item = React.useRef<HTMLDivElement>(null);
-  const failureText = useFailureText();
-  const itemRef = React.useCallback<React.RefCallback<HTMLDivElement>>(
+/** A ref to name a trigger by, merged with the `ref` it was given. */
+function useTriggerRef<T extends Element>(
+  ref: React.Ref<T> | undefined
+): { element: React.RefObject<T | null>; ref: React.RefCallback<T> } {
+  const element = React.useRef<T>(null);
+  const merged = React.useCallback<React.RefCallback<T>>(
     (node) => {
-      item.current = node;
+      element.current = node;
       const cleanup = typeof ref === "function" ? ref(node) : undefined;
       if (ref && typeof ref !== "function") {
         ref.current = node;
       }
       return () => {
-        item.current = null;
+        element.current = null;
         if (typeof cleanup === "function") {
           cleanup();
         } else if (typeof ref === "function") {
@@ -141,12 +144,32 @@ function useItemAction<Event>(
     },
     [ref]
   );
+  return { element, ref: merged };
+}
+
+/**
+ * A menu or command item's `onSelect` run through runAction, named after the
+ * item's text. Spread both onto the item.
+ */
+function useItemAction<Event>(
+  onSelect: ((event: Event) => unknown) | undefined,
+  ref: React.Ref<HTMLDivElement> | undefined
+): {
+  onSelect: ((event: Event) => unknown) | undefined;
+  ref: React.RefCallback<HTMLDivElement>;
+} {
+  const item = useTriggerRef(ref);
+  const failureText = useFailureText();
   return {
     onSelect:
       onSelect &&
       ((event: Event) =>
-        runAction(() => onSelect(event), nameOf(item.current), failureText)),
-    ref: itemRef,
+        runAction(
+          () => onSelect(event),
+          nameOf(item.element.current),
+          failureText
+        )),
+    ref: item.ref,
   };
 }
 
@@ -159,4 +182,5 @@ export {
   toastDone,
   useFailureText,
   useItemAction,
+  useTriggerRef,
 };
