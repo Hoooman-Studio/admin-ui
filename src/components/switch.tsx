@@ -89,7 +89,6 @@ function Switch({
 
   return (
     <SwitchPart
-      aria-busy={pending || undefined}
       checked={checked ?? own}
       className={cn(
         "au:group/switch au:bg-alpha/10 au:focus-visible:outline-accent au:inline-flex au:h-5 au:w-9 au:shrink-0 au:items-center au:rounded-full au:p-0.5 au:transition-colors au:duration-150 au:focus-visible:outline-2 au:focus-visible:outline-offset-2 au:aria-busy:cursor-progress au:data-checked:bg-gray-950 au:data-disabled:cursor-not-allowed au:data-disabled:opacity-40 au:data-invalid:ring-2 au:data-invalid:ring-red-500/70",
@@ -99,6 +98,7 @@ function Switch({
       onCheckedChange={change}
       ref={trigger.ref}
       {...props}
+      aria-busy={pending || props["aria-busy"]}
     >
       <SwitchThumb className="au:ease-fluid au:pointer-events-none au:flex au:size-4 au:items-center au:justify-center au:rounded-full au:bg-gray-50 au:shadow-sm au:transition-transform au:duration-150 au:data-checked:translate-x-4 au:rtl:data-checked:-translate-x-4">
         {pending ? (
