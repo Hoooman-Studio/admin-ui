@@ -246,8 +246,9 @@ interface AdminProviderProps {
   /**
    * Whether a thrown error means the person's session expired, like
    * `(error) => error instanceof ConvexError && error.data === "Unauthenticated"`.
-   * Forms, uploads, `confirm()` actions and ErrorBoundary then ask them to
-   * sign in again instead of showing a generic error. Applies to every
+   * Forms, uploads, actions (buttons, menu items, `confirm()`) and
+   * ErrorBoundary then ask them to sign in again instead of showing a
+   * generic error. Applies to every
    * provider it's nested with.
    */
   isSessionError?: (error: unknown) => boolean;
@@ -490,7 +491,8 @@ type ButtonProps =
  * Return a Promise from `onClick` and it shows as pending until it settles.
  * Return or resolve to a FormResult and `ok: false` opens an alert dialog
  * named after the button with `message`, while `ok: true` shows `message`
- * and `warning` as toasts.
+ * and `warning` as toasts. A thrown error opens that dialog with a generic
+ * or session message, like `confirm()`.
  */
 declare function Button({
   className,
@@ -649,8 +651,11 @@ declare function CommandGroupLabel({
 }: WithClass<
   React.ComponentProps<typeof CommandGroupLabel$1>
 >): React.JSX.Element;
+/** A command. Its `onSelect` works like a Button's `onClick`: a Promise keeps it pending, and a FormResult or thrown error shows as a toast or an alert dialog named after the command. */
 declare function CommandItem({
   className,
+  onSelect,
+  ref,
   ...props
 }: WithClass<React.ComponentProps<typeof CommandItem$1>>): React.JSX.Element;
 declare function CommandItemIcon({
@@ -1020,12 +1025,18 @@ type MenuItemProps = WithClass<React.ComponentProps<typeof MenuItem$1>> & {
   /** Disables the item and shows this under its label. */
   disabledReason?: string;
 };
-/** A command. Pass `destructive` for actions like Delete. */
+/**
+ * A command. Pass `destructive` for actions like Delete. Its `onSelect` works
+ * like a Button's `onClick`: a Promise keeps it pending, and a FormResult or
+ * thrown error shows as a toast or an alert dialog named after the item.
+ */
 declare function MenuItem({
   className,
   children,
   disabled,
   disabledReason,
+  onSelect,
+  ref,
   ...props
 }: MenuItemProps): React.JSX.Element;
 declare function MenuCheckboxItem({

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### New
+
+- `MenuItem` and `CommandItem` show what their `onSelect` returns, like a `Button`'s `onClick`: a `FormResult` as toasts or an alert dialog named after the item.
+
+### Fixed
+
+- A `Button`, `MenuItem` or `CommandItem` whose action throws or rejects now says so, like `confirm({ action })`: an alert dialog with the generic message, or the session one when `isSessionError` matches. Before, a `Button` showed nothing.
+
 ## 0.4.0
 
 ### New

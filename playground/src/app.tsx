@@ -29,7 +29,6 @@ import {
   MenuItem,
   NavItem,
   NavSection,
-  toast,
 } from "../../src";
 import { dutch, isDutch } from "./dutch";
 import { BasicsPage } from "./pages/basics";
@@ -153,7 +152,10 @@ function Shell({ page }: { page: PageName | "listing" }) {
                 <CommandGroupLabel>Actions</CommandGroupLabel>
                 <CommandItem
                   keywords={["create", "add"]}
-                  onSelect={() => toast.success("Draft listing created.")}
+                  onSelect={() => ({
+                    ok: true,
+                    message: "Draft listing created.",
+                  })}
                   shortcut="mod+shift+l"
                   value="new-listing"
                 >

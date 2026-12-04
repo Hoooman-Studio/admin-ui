@@ -9,7 +9,6 @@ import {
   useStore,
 } from "@tanstack/react-form";
 import * as React from "react";
-import { useFailureText } from "./components/admin-provider";
 import { confirm } from "./components/alert-dialog";
 import { Banner } from "./components/banner";
 import { Button, type ButtonProps, buttonVariants } from "./components/button";
@@ -31,7 +30,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "./components/drawer";
-import { toastDone } from "./components/feedback";
+import { toastDone, useFailureText } from "./components/feedback";
 import {
   FieldDescription,
   FieldError,

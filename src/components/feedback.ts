@@ -1,6 +1,29 @@
 import { createAlertDialogController } from "@ui-sdk/react/alert-dialog";
 import { toast } from "@ui-sdk/react/toast";
-import type { FormResult } from "../lib/form-result";
+import * as React from "react";
+import { type FormResult, isFormResult } from "../lib/form-result";
+import { useMessages } from "./messages";
+
+type SessionCheck = (error: unknown) => boolean;
+
+/** What AdminProvider hands down for errors. */
+const ProviderContext = React.createContext<{
+  /** This provider's check or one around it, ready on the first render. */
+  isSessionError: SessionCheck;
+  /** Every provider's check, kept by the outermost one for the dialogs it shows. */
+  checks: SessionCheck[];
+} | null>(null);
+
+/** What to show for an error thrown at the admin: the session message when an AdminProvider's `isSessionError` matches it, else `fallback`. */
+function useFailureText() {
+  const isSessionError = React.use(ProviderContext)?.isSessionError;
+  const { failed, sessionExpired } = useMessages();
+  return React.useCallback(
+    (error: unknown, fallback = failed) =>
+      isSessionError?.(error) ? sessionExpired : fallback,
+    [isSessionError, failed, sessionExpired]
+  );
+}
 
 interface Refusal {
   /** Without one, the generic failure message. */
@@ -38,5 +61,86 @@ function showResult(title: string, result: FormResult) {
   });
 }
 
-export type { Refusal };
-export { refusals, showResult, toastDone };
+/** What a trigger is called: its `aria-label`, or its text without hidden parts like a shortcut. */
+function nameOf(element: Element | null) {
+  const label = element?.getAttribute("aria-label");
+  if (!element || label) {
+    return label ?? "";
+  }
+  const copy = element.cloneNode(true) as Element;
+  for (const hidden of copy.querySelectorAll("[aria-hidden=true]")) {
+    hidden.remove();
+  }
+  return copy.textContent.trim();
+}
+
+/**
+ * Runs a trigger's action and shows how it ended, so Buttons and menu items
+ * behave like `confirm()`: a returned FormResult as showResult does, a thrown
+ * error as a refusal with `failureText`. Returns what the trigger tracks as
+ * pending, which never rejects, since the failure is shown already.
+ */
+function runAction(
+  action: () => unknown,
+  title: string,
+  failureText: (error: unknown) => string
+): unknown {
+  const show = (value: unknown) => {
+    if (isFormResult(value)) {
+      showResult(title, value);
+    }
+  };
+  const fail = (error: unknown) => {
+    console.error(error);
+    showResult(title, { ok: false, message: failureText(error) });
+  };
+  let returned: unknown;
+  try {
+    returned = action();
+  } catch (error) {
+    fail(error);
+    return;
+  }
+  if (returned instanceof Promise) {
+    return returned.then(show, fail);
+  }
+  show(returned);
+  return returned;
+}
+
+/**
+ * A menu or command item's `onSelect` run through runAction, named after the
+ * item's text. Spread both onto the item.
+ */
+function useItemAction<Event>(
+  onSelect: ((event: Event) => unknown) | undefined,
+  ref: React.Ref<HTMLDivElement> | undefined
+) {
+  const item = React.useRef<HTMLDivElement>(null);
+  const failureText = useFailureText();
+  return {
+    onSelect:
+      onSelect &&
+      ((event: Event) =>
+        runAction(() => onSelect(event), nameOf(item.current), failureText)),
+    ref: (node: HTMLDivElement | null) => {
+      item.current = node;
+      if (typeof ref === "function") {
+        ref(node);
+      } else if (ref) {
+        ref.current = node;
+      }
+    },
+  };
+}
+
+export type { Refusal, SessionCheck };
+export {
+  nameOf,
+  ProviderContext,
+  refusals,
+  runAction,
+  toastDone,
+  useFailureText,
+  useItemAction,
+};

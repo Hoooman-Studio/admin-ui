@@ -21,6 +21,7 @@ import { useId } from "react";
 import { cn } from "../lib/cn";
 import type { WithClass, WithNodeChildren } from "../lib/types";
 import { Button } from "./button";
+import { useItemAction } from "./feedback";
 import { useMessages } from "./messages";
 
 /** The floating surface shared by menus and popovers, and the bottom sheet they become on small touch screens. */
@@ -64,15 +65,22 @@ type MenuItemProps = WithClass<React.ComponentProps<typeof MenuItemPart>> & {
   disabledReason?: string;
 };
 
-/** A command. Pass `destructive` for actions like Delete. */
+/**
+ * A command. Pass `destructive` for actions like Delete. Its `onSelect` works
+ * like a Button's `onClick`: a Promise keeps it pending, and a FormResult or
+ * thrown error shows as a toast or an alert dialog named after the item.
+ */
 function MenuItem({
   className,
   children,
   disabled,
   disabledReason,
+  onSelect,
+  ref,
   ...props
 }: MenuItemProps) {
   const reasonId = useId();
+  const action = useItemAction(onSelect, ref);
   const content = (state: MenuItemState) =>
     typeof children === "function" ? children(state) : children;
   return (
@@ -86,6 +94,7 @@ function MenuItem({
         className
       )}
       disabled={disabled || Boolean(disabledReason)}
+      {...action}
       {...props}
     >
       {(state) => (

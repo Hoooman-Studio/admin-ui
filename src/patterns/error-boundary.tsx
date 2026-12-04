@@ -1,7 +1,7 @@
 import * as React from "react";
-import { useFailureText } from "../components/admin-provider";
 import { Button } from "../components/button";
 import { EmptyState } from "../components/empty-state";
+import { useFailureText } from "../components/feedback";
 import { useMessages } from "../components/messages";
 
 /**
