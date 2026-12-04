@@ -53,40 +53,38 @@ function LoadMore({ className, error, loading, onLoadMore }: LoadMoreProps) {
     };
   });
 
-  if (error) {
-    return (
-      <div className={cn(endClass, className)}>
-        <p className="au:text-sm au:font-medium au:text-gray-950">
-          {messages.moreFailed}
-        </p>
-        <p className="au:text-sm au:text-gray-600">{error}</p>
-        {onLoadMore ? (
-          <Button
-            className="au:mt-3"
-            onClick={onLoadMore}
-            size="sm"
-            variant="outline"
-          >
-            {messages.tryAgain}
-          </Button>
-        ) : null}
-      </div>
-    );
-  }
-  if (!(loading || onLoadMore)) {
+  // A retry can still carry the last error, so loading wins.
+  const failed = Boolean(error) && !loading;
+  if (!(loading || onLoadMore || failed)) {
     return null;
+  }
+  let label: React.ReactNode = messages.loadMore;
+  if (loading) {
+    label = <Loader size="sm" />;
+  } else if (failed) {
+    label = messages.tryAgain;
   }
   return (
     <div className={cn(endClass, className)} ref={end}>
-      {/* Stays while loading, so keyboard focus stays on it. */}
-      <Button
-        aria-busy={loading}
-        onClick={loading ? undefined : onLoadMore}
-        size="sm"
-        variant="ghost"
-      >
-        {loading ? <Loader size="sm" /> : messages.loadMore}
-      </Button>
+      {failed ? (
+        <div className="au:mb-3">
+          <p className="au:text-sm au:font-medium au:text-gray-950">
+            {messages.moreFailed}
+          </p>
+          <p className="au:text-sm au:text-gray-600">{error}</p>
+        </div>
+      ) : null}
+      {/* One button in every state, so keyboard focus stays on it. */}
+      {loading || onLoadMore ? (
+        <Button
+          aria-busy={loading}
+          onClick={loading ? undefined : onLoadMore}
+          size="sm"
+          variant={failed ? "outline" : "ghost"}
+        >
+          {label}
+        </Button>
+      ) : null}
     </div>
   );
 }
