@@ -77,8 +77,8 @@ function nameOf(element: Element | null) {
 /**
  * Runs a trigger's action and shows how it ended, so Buttons and menu items
  * behave like `confirm()`: a returned FormResult as showResult does, a thrown
- * error as a refusal with `failureText`. Returns what the trigger tracks as
- * pending, which never rejects, since the failure is shown already.
+ * error as a refusal with `failureText`. The error still reaches the
+ * trigger, which keeps it in its `error` state and stops there.
  */
 function runAction(
   action: () => unknown,
@@ -90,16 +90,16 @@ function runAction(
       showResult(title, value);
     }
   };
-  const fail = (error: unknown) => {
+  const fail = (error: unknown): never => {
     console.error(error);
     showResult(title, { ok: false, message: failureText(error) });
+    throw error;
   };
   let returned: unknown;
   try {
     returned = action();
   } catch (error) {
     fail(error);
-    return;
   }
   if (returned instanceof Promise) {
     return returned.then(show, fail);
@@ -115,22 +115,38 @@ function runAction(
 function useItemAction<Event>(
   onSelect: ((event: Event) => unknown) | undefined,
   ref: React.Ref<HTMLDivElement> | undefined
-) {
+): {
+  onSelect: ((event: Event) => unknown) | undefined;
+  ref: React.RefCallback<HTMLDivElement>;
+} {
   const item = React.useRef<HTMLDivElement>(null);
   const failureText = useFailureText();
+  const itemRef = React.useCallback<React.RefCallback<HTMLDivElement>>(
+    (node) => {
+      item.current = node;
+      const cleanup = typeof ref === "function" ? ref(node) : undefined;
+      if (ref && typeof ref !== "function") {
+        ref.current = node;
+      }
+      return () => {
+        item.current = null;
+        if (typeof cleanup === "function") {
+          cleanup();
+        } else if (typeof ref === "function") {
+          ref(null);
+        } else if (ref) {
+          ref.current = null;
+        }
+      };
+    },
+    [ref]
+  );
   return {
     onSelect:
       onSelect &&
       ((event: Event) =>
         runAction(() => onSelect(event), nameOf(item.current), failureText)),
-    ref: (node: HTMLDivElement | null) => {
-      item.current = node;
-      if (typeof ref === "function") {
-        ref(node);
-      } else if (ref) {
-        ref.current = node;
-      }
-    },
+    ref: itemRef,
   };
 }
 
