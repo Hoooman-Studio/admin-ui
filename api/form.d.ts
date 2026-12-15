@@ -75,14 +75,16 @@ type DatePickerProps = Omit<
 };
 /**
  * A date field: type a date in the page's language, or pick one from the
- * calendar popup. Values are ISO date strings like "2026-10-16".
- * `mode="range"` shows a start and an end input.
+ * calendar popup. Values are ISO date strings like "2026-10-16". Until the
+ * input is focused, a picked date reads like "9 Dec 2026" in the page's
+ * language. `mode="range"` shows a start and an end input.
  */
 declare function DatePicker({
   className,
   triggerLabel,
   endLabel,
   mode,
+  locale,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
   ...props

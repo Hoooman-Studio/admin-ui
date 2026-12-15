@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### New
+
+- `DatePicker` and `DateField` write a picked date the way people read it while the input isn't focused: "9 Dec 2026" in British English, "Dec 9, 2026" in American (`dateStyle: "medium"`, in the `locale` you pass or the page's `lang`). A range reads "1 – 30 Nov 2026". Focusing the input shows the date to edit, like "09/12/2026", and typing works as before.
+
 ## 0.5.0
 
 ### Breaking
