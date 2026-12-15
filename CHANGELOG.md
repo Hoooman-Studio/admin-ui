@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### New
+
+- `DatePicker` and `DateField` write a picked date the way people read it while the input isn't focused: "9 Dec 2026" in British English, "Dec 9, 2026" in American (`dateStyle: "medium"`, in the `locale` you pass or the page's `lang`). A range reads "1 – 30 Nov 2026". Focusing the input shows the date to edit, like "09/12/2026", and typing works as before.
+
 ### Fixed
 
 - Toasts sit at the bottom of the screen on phones (narrower than 640px), where they used to cover the page's title. Wider screens keep them at the top. A page with a bar of its own at the bottom lifts them above it with `--au-toast-bottom`, the bar's height, set on the admin's root while the bar shows: `[data-admin-ui]:has(.save-bar) { --au-toast-bottom: 76px; }`.
