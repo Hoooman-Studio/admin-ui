@@ -36,21 +36,15 @@ function ChoiceField({
     >
       {controlSide === "start" ? control : null}
       <div className="au:flex au:min-w-0 au:flex-col au:gap-0.5 au:pt-px">
-        <FieldLabel className="au:px-0 au:text-sm au:font-medium au:text-gray-950 au:data-disabled:opacity-40 au:data-invalid:text-gray-950">
+        <FieldLabel className="au:text-sm au:font-medium au:text-gray-950 au:data-disabled:opacity-40 au:data-invalid:text-gray-950">
           {label}
         </FieldLabel>
         {description ? (
-          <FieldDescription className="au:px-0 au:data-disabled:opacity-40">
+          <FieldDescription className="au:data-disabled:opacity-40">
             {description}
           </FieldDescription>
         ) : null}
-        {error ? (
-          <FieldError className="au:px-0" match>
-            {error}
-          </FieldError>
-        ) : (
-          <FieldError className="au:px-0" />
-        )}
+        {error ? <FieldError match>{error}</FieldError> : <FieldError />}
       </div>
       {controlSide === "end" ? control : null}
     </Field>

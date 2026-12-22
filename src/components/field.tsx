@@ -30,7 +30,7 @@ function FieldLabel({
   return (
     <FieldLabelPart
       className={cn(
-        "au:px-1 au:text-xs au:font-medium au:text-gray-600 au:data-invalid:text-red-500 au:data-required:after:ml-0.5 au:data-required:after:text-red-500 au:data-required:after:content-['*']",
+        "au:in-data-[slot=form-field-box]:px-1 au:text-xs au:font-medium au:text-gray-600 au:data-invalid:text-red-500 au:data-required:after:ml-0.5 au:data-required:after:text-red-500 au:data-required:after:content-['*']",
         className
       )}
       {...props}
@@ -44,7 +44,7 @@ function FieldDescription({
 }: WithClass<React.ComponentProps<typeof FieldDescriptionPart>>) {
   return (
     <FieldDescriptionPart
-      className={cn("au:px-1 au:text-sm au:text-gray-600", className)}
+      className={cn("au:text-sm au:text-gray-600", className)}
       {...props}
     />
   );
@@ -56,10 +56,7 @@ function FieldError({
 }: WithClass<React.ComponentProps<typeof FieldErrorPart>>) {
   return (
     <FieldErrorPart
-      className={cn(
-        "au:px-1 au:text-sm au:font-medium au:text-red-500",
-        className
-      )}
+      className={cn("au:text-sm au:font-medium au:text-red-500", className)}
       {...props}
     />
   );

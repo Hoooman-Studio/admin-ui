@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- A field's description and error start at the field's left edge, where they sat 4px to its right. So do the label, description and error of a `ChecklistField` or `RadioGroupField`, and the label of a field with no box around it.
+
 ## 0.6.0
 
 ### New

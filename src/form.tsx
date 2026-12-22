@@ -296,7 +296,7 @@ function ChoiceGroup({
   return (
     <FieldSet className="au:gap-3" disabled={disabled} onBlur={onBlur}>
       <FieldLegend
-        className="au:mb-0 au:px-1 au:text-xs au:font-medium au:text-gray-600"
+        className="au:mb-0 au:text-xs au:font-medium au:text-gray-600"
         id={legendId}
       >
         {label}
