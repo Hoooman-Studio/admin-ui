@@ -85,7 +85,6 @@ function Button({
 }: ButtonProps) {
   const { loading } = useMessages();
   const failureText = useFailureText();
-  const small = size === "icon-xs" || size === "icon-sm";
   const content = (state: ButtonState) =>
     typeof children === "function" ? children(state) : children;
   const button = (
@@ -108,19 +107,7 @@ function Button({
       {(state) => (
         <>
           {content(state)}
-          <span
-            aria-hidden="true"
-            className="au:absolute au:inset-0 au:hidden au:items-center au:justify-center"
-            data-slot="button-loader"
-          >
-            <Loader
-              className={cn(
-                "au:[&>span]:bg-current",
-                small && "au:gap-0.5 au:[&>span]:size-1"
-              )}
-              size={size === "lg" || size === "icon-lg" ? "md" : "sm"}
-            />
-          </span>
+          <ButtonLoader size={size} />
         </>
       )}
     </ButtonPart>
@@ -136,5 +123,25 @@ function Button({
   );
 }
 
+/** Shows in place of the label while the button it's in is pending: `buttonVariants` hides the one and reveals the other. */
+function ButtonLoader({ size }: Pick<ButtonVariants, "size">) {
+  const small = size === "icon-xs" || size === "icon-sm";
+  return (
+    <span
+      aria-hidden="true"
+      className="au:absolute au:inset-0 au:hidden au:items-center au:justify-center"
+      data-slot="button-loader"
+    >
+      <Loader
+        className={cn(
+          "au:[&>span]:bg-current",
+          small && "au:gap-0.5 au:[&>span]:size-1"
+        )}
+        size={size === "lg" || size === "icon-lg" ? "md" : "sm"}
+      />
+    </span>
+  );
+}
+
 export type { ButtonProps };
-export { Button, buttonVariants };
+export { Button, ButtonLoader, buttonVariants };

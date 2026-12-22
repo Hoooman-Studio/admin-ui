@@ -291,6 +291,17 @@ function BasicsPage() {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+        <Button
+          onClick={() =>
+            toast.success("Client archived", {
+              action: { label: "Undo", onAction: () => wait(1500) },
+              cancel: { label: "Dismiss" },
+            })
+          }
+          variant="outline"
+        >
+          Archive client
+        </Button>
       </div>
       <Card variant="flush">
         <Command aria-label="Commands">

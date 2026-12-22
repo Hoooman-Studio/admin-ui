@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Toasts sit at the bottom of the screen on phones (narrower than 640px), where they used to cover the page's title. Wider screens keep them at the top.
+- A toast's action or cancel button that returned a Promise shows the loader while it runs, like a `Button`. It went blank before.
+- `NavItem`'s `count` is as dark as its label: 6.5:1 on the selected row, up from 4.4:1, which was under WCAG AA's 4.5:1.
+
 ## 0.5.0
 
 ### Breaking
