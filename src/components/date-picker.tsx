@@ -117,7 +117,7 @@ function DatePicker({
     <DatePickerPart
       className={cn(
         controlBoxClass,
-        "au:focus-within:border-accent/70 au:gap-1 au:pe-1 au:data-invalid:border-red-500/70",
+        "au:gap-1 au:pe-1 au:data-invalid:border-red-500 au:hover:data-invalid:border-red-500",
         className
       )}
       locale={locale}

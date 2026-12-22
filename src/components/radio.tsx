@@ -35,7 +35,7 @@ function Radio({ className, ...props }: RadioProps) {
   return (
     <RadioPart
       className={cn(
-        "au:border-alpha/10 au:bg-alpha/5 au:hover:bg-alpha/10 au:focus-visible:outline-accent au:data-checked:bg-accent au:data-checked:hover:bg-accent/90 au:flex au:size-5 au:shrink-0 au:items-center au:justify-center au:rounded-full au:border au:transition-colors au:duration-100 au:focus-visible:outline-2 au:focus-visible:outline-offset-2 au:aria-invalid:border-red-500/70 au:data-checked:border-transparent au:data-disabled:cursor-not-allowed au:data-disabled:opacity-40",
+        "au:border-alpha/45 au:bg-alpha/5 au:hover:bg-alpha/10 au:focus-visible:outline-accent au:data-checked:bg-accent au:data-checked:hover:bg-accent/90 au:flex au:size-5 au:shrink-0 au:items-center au:justify-center au:rounded-full au:border au:transition-colors au:duration-100 au:focus-visible:outline-2 au:focus-visible:outline-offset-2 au:aria-invalid:border-red-500 au:data-checked:border-transparent au:data-disabled:cursor-not-allowed au:data-disabled:opacity-40",
         className
       )}
       {...props}

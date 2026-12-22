@@ -43,7 +43,7 @@ function ComboboxInput({
     <div
       className={cn(
         controlBoxClass,
-        "au:focus-within:border-accent/70 au:pe-1.5 au:has-data-disabled:cursor-not-allowed au:has-data-disabled:opacity-40",
+        "au:pe-1.5 au:has-data-disabled:cursor-not-allowed au:has-data-disabled:opacity-40",
         className
       )}
       data-slot="combobox-box"
