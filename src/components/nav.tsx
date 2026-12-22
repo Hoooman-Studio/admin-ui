@@ -126,7 +126,7 @@ function NavItem({
           {label}
         </span>
         {count !== undefined && !collapsed ? (
-          <span className="au:tabular au:shrink-0 au:text-sm au:font-medium au:text-gray-500">
+          <span className="au:tabular au:shrink-0 au:text-sm au:font-medium au:text-gray-600">
             {count}
           </span>
         ) : null}
