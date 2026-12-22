@@ -10,7 +10,8 @@
 
 - Toasts sit at the bottom of the screen on phones (narrower than 640px), where they used to cover the page's title. Wider screens keep them at the top. A page with a bar of its own at the bottom lifts them above it with `--au-toast-bottom`, the bar's height, set on the admin's root while the bar shows: `[data-admin-ui]:has(.save-bar) { --au-toast-bottom: 76px; }`.
 - A toast's action or cancel button that returned a Promise shows the loader while it runs, like a `Button`. It went blank before.
-- `NavItem`'s `count` is as dark as its label: 6.5:1 on the selected row, up from 4.4:1, which was under WCAG AA's 4.5:1.
+- `NavItem`'s `count` is as dark as its label: 5.1:1 on the selected row in light and 4.8:1 in dark, up from 1.8:1 and 2.2:1. WCAG AA asks for 4.5:1.
+- Fields, checkboxes, radios, the file drop area and `outline` buttons have borders you can see: 3.4:1 against the page in light and 4.5:1 in dark, up from 1.3:1. WCAG asks for 3:1. Their focus and error borders are at full strength, so neither is fainter than a field at rest, and an error's border stays red while hovered. Cards, menus, dialogs and dividers keep their hairlines.
 
 ## 0.5.0
 

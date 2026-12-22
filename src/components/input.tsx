@@ -10,7 +10,7 @@ import type { WithClass } from "../lib/types";
 
 /** The bordered box a standalone control sits in. Inside a FormField's card, the card is the box. */
 const boxClass =
-  "au:rounded-lg au:border au:border-alpha/10 au:bg-gray-50 au:transition-colors au:hover:border-alpha/20 au:focus-within:border-accent/70 au:focus-within:ring-4 au:focus-within:ring-accent/10 au:hover:focus-within:border-accent/70";
+  "au:rounded-lg au:border au:border-alpha/45 au:bg-gray-50 au:transition-colors au:hover:border-alpha/60 au:focus-within:border-accent au:focus-within:ring-4 au:focus-within:ring-accent/10 au:hover:focus-within:border-accent";
 
 /** Drops the box when the control sits in a FormField's card, which is the box there. */
 const inFieldBox =

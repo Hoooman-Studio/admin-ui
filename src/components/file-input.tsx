@@ -51,7 +51,7 @@ function FileInputDropzone(dropzoneProps: FileInputDropzoneProps) {
   return (
     <FileInputDropzonePart
       className={cn(
-        "au:border-alpha/15 au:data-drag-accept:border-accent au:data-drag-accept:bg-accent/5 au:flex au:flex-col au:items-center au:gap-1 au:rounded-xl au:border au:border-dashed au:bg-gray-50 au:px-4 au:py-6 au:text-center au:transition-colors au:data-disabled:opacity-40 au:data-drag-reject:border-red-500/70 au:data-drag-reject:bg-red-500/5",
+        "au:border-alpha/45 au:data-drag-accept:border-accent au:data-drag-accept:bg-accent/5 au:flex au:flex-col au:items-center au:gap-1 au:rounded-xl au:border au:border-dashed au:bg-gray-50 au:px-4 au:py-6 au:text-center au:transition-colors au:data-disabled:opacity-40 au:data-drag-reject:border-red-500 au:data-drag-reject:bg-red-500/5",
         className
       )}
       {...props}
@@ -67,7 +67,7 @@ function FileInputDropzone(dropzoneProps: FileInputDropzoneProps) {
       <FileInputTrigger
         className={cn(
           buttonVariants({ variant: "outline", size: "sm" }),
-          "au:mt-2 au:in-data-invalid:border-red-500/70"
+          "au:mt-2 au:in-data-invalid:border-red-500"
         )}
       >
         {browseLabel}
