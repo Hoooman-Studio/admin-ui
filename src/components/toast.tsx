@@ -32,7 +32,7 @@ const icons = {
  * `toast.success("Listing saved")`, `toast.error(...)`, `toast.info(...)` or
  * `toast.promise(save(), { loading, success, error })` from anywhere inside.
  * They sit at the top, and at the bottom on phones, where the top is the
- * page's title.
+ * page's title: there, `--au-toast-bottom` lifts them above a page's own bar.
  */
 function Toaster() {
   const messages = useMessages();
@@ -45,7 +45,7 @@ function Toaster() {
     <ToastRegion
       align="center"
       aria-label={messages.notifications}
-      className="au:group/toaster au:fixed au:inset-auto au:data-[side=top]:top-0 au:data-[side=bottom]:bottom-[env(safe-area-inset-bottom)] au:left-1/2 au:m-4 au:mx-0 au:w-[22rem] au:max-w-[calc(100vw-2rem)] au:-translate-x-1/2 au:overflow-visible au:bg-transparent au:p-0 au:*:data-[slot=toast-list]:flex au:*:data-[slot=toast-list]:flex-col au:data-[side=bottom]:*:data-[slot=toast-list]:flex-col-reverse au:*:data-[slot=toast-list]:gap-2"
+      className="au:group/toaster au:fixed au:inset-auto au:data-[side=top]:top-0 au:data-[side=bottom]:bottom-[max(env(safe-area-inset-bottom),var(--au-toast-bottom,0px))] au:left-1/2 au:m-4 au:mx-0 au:w-[22rem] au:max-w-[calc(100vw-2rem)] au:-translate-x-1/2 au:overflow-visible au:bg-transparent au:p-0 au:*:data-[slot=toast-list]:flex au:*:data-[slot=toast-list]:flex-col au:data-[side=bottom]:*:data-[slot=toast-list]:flex-col-reverse au:*:data-[slot=toast-list]:gap-2"
       pendingAnnouncement={messages.loading}
       side={phone ? "bottom" : "top"}
     >

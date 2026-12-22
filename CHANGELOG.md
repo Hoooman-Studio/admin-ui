@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- Toasts sit at the bottom of the screen on phones (narrower than 640px), where they used to cover the page's title. Wider screens keep them at the top.
+- Toasts sit at the bottom of the screen on phones (narrower than 640px), where they used to cover the page's title. Wider screens keep them at the top. A page with a bar of its own at the bottom lifts them above it with `--au-toast-bottom`, the bar's height, set on the admin's root while the bar shows: `[data-admin-ui]:has(.save-bar) { --au-toast-bottom: 76px; }`.
 - A toast's action or cancel button that returned a Promise shows the loader while it runs, like a `Button`. It went blank before.
 - `NavItem`'s `count` is as dark as its label: 6.5:1 on the selected row, up from 4.4:1, which was under WCAG AA's 4.5:1.
 
